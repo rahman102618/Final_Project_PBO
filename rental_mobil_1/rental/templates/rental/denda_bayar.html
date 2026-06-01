@@ -1,0 +1,65 @@
+{% extends 'rental/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="form-wrapper" style="max-width:760px;">
+            <h1>Pembayaran Denda</h1>
+
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;padding:22px;margin-bottom:24px;">
+                <h3 style="margin-bottom:14px;">Detail Denda</h3>
+
+                <p style="margin-bottom:8px;">
+                    <strong>Mobil:</strong>
+                    {% if denda.rental and denda.rental.mobil %}
+                        {{ denda.rental.mobil.nama_mobil }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </p>
+
+                <p style="margin-bottom:8px;">
+                    <strong>Jenis Denda:</strong>
+                    {{ denda.jenis_denda }}
+                </p>
+
+                <p style="margin-bottom:8px;">
+                    <strong>Nominal Denda:</strong>
+                    Rp {{ denda.jumlah_denda }}
+                </p>
+
+                <p style="margin-bottom:8px;">
+                    <strong>Keterangan Admin:</strong>
+                    {{ denda.keterangan|default:"-" }}
+                </p>
+            </div>
+
+            <div style="text-align:center;background:white;border:1px solid #e2e8f0;border-radius:22px;padding:24px;margin-bottom:24px;">
+                <h3 style="margin-bottom:16px;">Scan QRIS untuk Pembayaran</h3>
+
+                <img src="{% static 'images/qris.png' %}" 
+                     alt="QRIS Pembayaran"
+                     style="width:280px;max-width:100%;border-radius:18px;border:1px solid #e5e7eb;padding:10px;background:#fff;">
+
+                <p style="margin-top:16px;color:#64748b;font-weight:700;line-height:1.7;">
+                    Setelah pembayaran selesai, klik tombol konfirmasi di bawah ini.
+                    Admin akan memverifikasi pembayaran denda kamu.
+                </p>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-full"
+                        onclick="return confirm('Yakin sudah membayar denda ini?')">
+                    Konfirmasi Sudah Bayar
+                </button>
+
+                <a href="{% url 'pesanan_user' %}" class="btn btn-light btn-full">
+                    Kembali
+                </a>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

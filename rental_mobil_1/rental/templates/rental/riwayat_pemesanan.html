@@ -1,0 +1,133 @@
+{% extends 'rental/base.html' %}
+
+{% block content %}
+<style>
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+    .table-wrap table {
+        min-width: 1300px;
+    }
+</style>
+
+<section class="page-section">
+    <div class="container">
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Pemesanan</h3>
+                <p>{{ total_pemesanan }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Pemesanan Selesai</h3>
+                <p>{{ total_selesai }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Dibatalkan</h3>
+                <p>{{ total_dibatalkan }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Pendapatan</h3>
+                <p style="font-size:24px;">Rp {{ total_pendapatan }}</p>
+            </div>
+        </div>
+
+        <div class="section-head">
+            <div>
+                <h2>Riwayat Pemesanan</h2>
+                <div class="underline"></div>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Pelanggan</th>
+                        <th>Mobil</th>
+                        <th>Tanggal Rental</th>
+                        <th>Tanggal Kembali</th>
+                        <th>Layanan</th>
+                        <th>Transmisi</th>
+                        <th>Lama Sewa</th>
+                        <th>Total Biaya</th>
+                        <th>Status Pemesanan</th>
+                        <th>Status Pembayaran</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for r in riwayat %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            {% if r.pelanggan %}
+                                {{ r.pelanggan.nama }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if r.mobil %}
+                                {{ r.mobil.nama_mobil }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>{{ r.tanggal_rental }}</td>
+                        <td>{{ r.tanggal_kembali }}</td>
+                        <td>{{ r.layanan }}</td>
+                        <td>{{ r.transmisi }}</td>
+                        <td>{{ r.lama_sewa }} {{ r.satuan_waktu }}</td>
+                        <td>Rp {{ r.total_biaya }}</td>
+
+                        <td>
+                            {% if r.status_rental == "Dikembalikan" %}
+                                <span class="badge badge-green">Dikembalikan</span>
+                            {% elif r.status_rental == "Selesai" %}
+                                <span class="badge badge-blue">Selesai</span>
+                            {% elif r.status_rental == "Dibatalkan" %}
+                                <span class="badge badge-red">Dibatalkan</span>
+                            {% else %}
+                                <span class="badge badge-yellow">{{ r.status_rental }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% with bayar=r.pembayaran.first %}
+                                {% if bayar %}
+                                    {% if bayar.status_pembayaran == "Terverifikasi" %}
+                                        <span class="badge badge-green">Terverifikasi</span>
+                                    {% elif bayar.status_pembayaran == "Sudah Dibayar" %}
+                                        <span class="badge badge-blue">Sudah Dibayar</span>
+                                    {% else %}
+                                        <span class="badge badge-yellow">Belum Dibayar</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge badge-yellow">Belum Ada</span>
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="11" class="empty-row">
+                            Belum ada riwayat pemesanan.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

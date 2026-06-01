@@ -1,0 +1,51 @@
+{% extends 'rental/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="form-wrapper">
+            <h1>Login RentCarKu</h1>
+
+            {% if form.errors %}
+                <div style="background:#fee2e2;color:#991b1b;padding:14px;border-radius:12px;margin-bottom:18px;font-weight:700;">
+                    Username atau password salah. Silakan coba lagi.
+                </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <p>
+                    <label for="id_username">Username</label>
+                    {{ form.username }}
+                </p>
+
+                <p>
+                    <label for="id_password">Password</label>
+                    {{ form.password }}
+                </p>
+
+                <button type="submit" class="btn btn-primary btn-full">Login</button>
+
+                <a href="{% url 'register' %}" class="btn btn-light btn-full">
+                    Daftar Akun User
+                </a>
+            </form>
+
+            <div style="margin-top:22px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:16px;padding:18px;">
+                <h3 style="margin-bottom:10px;">Keterangan Login</h3>
+                <p style="font-size:14px;line-height:1.7;color:#475569;">
+                    <strong>Admin</strong> login menggunakan akun superuser Django.  
+                    Setelah login admin, menu Mobil, Daerah, Pelanggan, Petugas,
+                    Transaksi, Pembayaran, Denda, dan Perawatan akan muncul.
+                </p>
+
+                <p style="font-size:14px;line-height:1.7;color:#475569;margin-top:10px;">
+                    <strong>User</strong> login menggunakan akun yang dibuat melalui menu register.
+                    User hanya digunakan sebagai pelanggan biasa.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

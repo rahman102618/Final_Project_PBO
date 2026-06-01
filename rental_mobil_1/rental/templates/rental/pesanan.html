@@ -1,0 +1,217 @@
+{% extends 'rental/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+
+        <!-- PESANAN USER -->
+        <div class="section-head">
+            <div>
+                <h2>Pesanan Saya</h2>
+                <div class="underline"></div>
+            </div>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:40px; overflow-x:auto;">
+            <table style="min-width:1100px;">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Mobil</th>
+                        <th>Tanggal Rental</th>
+                        <th>Tanggal Kembali</th>
+                        <th>Layanan</th>
+                        <th>Transmisi</th>
+                        <th>Lama Sewa</th>
+                        <th>Total Biaya</th>
+                        <th>Status Pesanan</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for p in pesanan %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            {% if p.mobil %}
+                                {{ p.mobil.nama_mobil }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>{{ p.tanggal_rental }}</td>
+                        <td>{{ p.tanggal_kembali }}</td>
+                        <td>{{ p.layanan }}</td>
+                        <td>{{ p.transmisi }}</td>
+                        <td>{{ p.lama_sewa }} {{ p.satuan_waktu }}</td>
+                        <td>Rp {{ p.total_biaya }}</td>
+
+                        <td>
+                            {% if p.status_rental == "Dikembalikan" %}
+                                <span class="badge badge-green">Dikembalikan</span>
+                            {% elif p.status_rental == "Selesai" %}
+                                <span class="badge badge-blue">Selesai</span>
+                            {% elif p.status_rental == "Dibatalkan" %}
+                                <span class="badge badge-red">Dibatalkan</span>
+                            {% elif p.status_rental == "Disetujui" %}
+                                <span class="badge badge-blue">Disetujui</span>
+                            {% else %}
+                                <span class="badge badge-yellow">{{ p.status_rental }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="empty-row">
+                            Belum ada pesanan.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+
+        <!-- TANGGUNGAN DENDA USER -->
+        <div class="section-head">
+            <div>
+                <h2>Tanggungan Denda</h2>
+                <div class="underline"></div>
+            </div>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:40px; overflow-x:auto;">
+            <table style="min-width:950px;">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Mobil</th>
+                        <th>Jenis Denda</th>
+                        <th>Jumlah</th>
+                        <th>Keterangan</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for d in denda_user %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            {% if d.rental and d.rental.mobil %}
+                                {{ d.rental.mobil.nama_mobil }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>{{ d.jenis_denda }}</td>
+                        <td>Rp {{ d.jumlah_denda }}</td>
+                        <td>{{ d.keterangan|default:"-" }}</td>
+
+                        <td>
+                            <span class="badge badge-yellow">Belum Dibayar</span>
+                        </td>
+
+                        <td>
+                            <a href="{% url 'bayar_denda_user' d.id %}" class="btn btn-primary">
+                                Bayar Denda
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty-row">
+                            Tidak ada tanggungan denda.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+
+        <!-- RIWAYAT DENDA USER -->
+        <div class="section-head">
+            <div>
+                <h2>Riwayat Denda</h2>
+                <div class="underline"></div>
+            </div>
+        </div>
+
+        <div class="table-wrap" style="overflow-x:auto;">
+            <table style="min-width:950px;">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Mobil</th>
+                        <th>Jenis Denda</th>
+                        <th>Jumlah</th>
+                        <th>Keterangan</th>
+                        <th>Status</th>
+                        <th>Tanggal Konfirmasi</th>
+                        <th>Tanggal Verifikasi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for d in riwayat_denda %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            {% if d.rental and d.rental.mobil %}
+                                {{ d.rental.mobil.nama_mobil }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>{{ d.jenis_denda }}</td>
+                        <td>Rp {{ d.jumlah_denda }}</td>
+                        <td>{{ d.keterangan|default:"-" }}</td>
+
+                        <td>
+                            {% if d.status_denda == "Sudah Terbayar" %}
+                                <span class="badge badge-blue">Sudah Terbayar</span>
+                            {% elif d.status_denda == "Terverifikasi" %}
+                                <span class="badge badge-green">Terverifikasi Admin</span>
+                            {% else %}
+                                <span class="badge badge-yellow">{{ d.status_denda }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if d.tanggal_konfirmasi_user %}
+                                {{ d.tanggal_konfirmasi_user }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if d.tanggal_verifikasi_admin %}
+                                {{ d.tanggal_verifikasi_admin }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="empty-row">
+                            Belum ada riwayat denda.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

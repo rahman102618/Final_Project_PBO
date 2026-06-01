@@ -1,0 +1,33 @@
+{% extends 'rental/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="form-wrapper">
+            <h1>Register User</h1>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="btn btn-primary btn-full">
+                    Daftar
+                </button>
+
+                <a href="{% url 'login' %}" class="btn btn-light btn-full">
+                    Sudah punya akun? Login
+                </a>
+            </form>
+
+            <div style="margin-top:22px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:16px;padding:18px;">
+                <h3 style="margin-bottom:10px;">Info Akun</h3>
+                <p style="font-size:14px;line-height:1.7;color:#475569;">
+                    Akun yang dibuat di halaman ini adalah akun <strong>user biasa</strong>.
+                    Untuk masuk sebagai admin, gunakan akun superuser Django yang dibuat lewat terminal.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

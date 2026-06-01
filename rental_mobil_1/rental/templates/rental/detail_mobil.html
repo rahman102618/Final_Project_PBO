@@ -1,0 +1,534 @@
+{% extends 'rental/base.html' %}
+
+{% block content %}
+<style>
+    .detail-page {
+        padding: 48px 0 80px;
+        background:
+            radial-gradient(circle at top left, rgba(37, 99, 235, 0.10), transparent 32%),
+            linear-gradient(135deg, #f8fafc 0%, #eef3fb 100%);
+    }
+
+    .detail-wrapper {
+        width: min(1220px, 94%);
+        margin: auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        align-items: stretch;
+    }
+
+    .car-preview {
+        min-height: 680px;
+        border-radius: 34px;
+        overflow: hidden;
+        background:
+            linear-gradient(180deg, rgba(2, 6, 23, 0.30), rgba(2, 6, 23, 0.86)),
+            url('{{ mobil.foto }}') center center / cover no-repeat;
+        box-shadow: 0 30px 70px rgba(15, 23, 42, 0.20);
+        padding: 34px;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .back-link {
+        display: inline-flex;
+        width: fit-content;
+        padding: 12px 17px;
+        border-radius: 15px;
+        background: rgba(255,255,255,0.92);
+        color: #0f172a;
+        font-size: 14px;
+        font-weight: 900;
+    }
+
+    .car-preview h1 {
+        font-size: clamp(44px, 5vw, 72px);
+        line-height: 1.05;
+        font-weight: 900;
+        color: white;
+        text-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    }
+
+    .car-preview p {
+        margin-top: 20px;
+        max-width: 650px;
+        font-size: 17px;
+        line-height: 1.8;
+        font-weight: 600;
+        color: #f1f5f9;
+    }
+
+    .spec-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-top: 24px;
+    }
+
+    .spec-card {
+        min-height: 110px;
+        border-radius: 22px;
+        background: rgba(255,255,255,0.16);
+        border: 1px solid rgba(255,255,255,0.22);
+        backdrop-filter: blur(16px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .spec-card strong {
+        font-size: 28px;
+        font-weight: 900;
+        color: white;
+        margin-bottom: 8px;
+    }
+
+    .spec-card span {
+        font-size: 13px;
+        font-weight: 800;
+        color: #dbeafe;
+    }
+
+    .detail-card,
+    .form-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 34px;
+        box-shadow: 0 30px 70px rgba(15, 23, 42, 0.12);
+        padding: 34px;
+    }
+
+    .detail-card h2,
+    .form-card h2 {
+        font-size: 38px;
+        line-height: 1.15;
+        color: #071225;
+        font-weight: 900;
+        margin-bottom: 12px;
+    }
+
+    .detail-card p,
+    .form-card p.desc {
+        color: #64748b;
+        font-size: 15px;
+        line-height: 1.8;
+        font-weight: 600;
+        margin-bottom: 24px;
+    }
+
+    .label-chip {
+        display: inline-flex;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 12px;
+        font-weight: 900;
+        margin-bottom: 14px;
+    }
+
+    .info-panel {
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+    }
+
+    .info-head {
+        background: #f8fafc;
+        padding: 16px 20px;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .info-head h3 {
+        font-size: 18px;
+        font-weight: 900;
+    }
+
+    .info-body {
+        padding: 18px 20px;
+        display: grid;
+        gap: 13px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        font-size: 14px;
+        color: #64748b;
+        font-weight: 700;
+        border-bottom: 1px solid #f1f5f9;
+        padding-bottom: 10px;
+    }
+
+    .info-row strong {
+        color: #0f172a;
+        font-weight: 900;
+        text-align: right;
+    }
+
+    .note {
+        margin-top: 22px;
+        border-radius: 18px;
+        padding: 16px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-weight: 800;
+        line-height: 1.7;
+    }
+
+    .booking-form {
+        margin-top: 28px;
+        display: grid;
+        gap: 18px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+    }
+
+    .form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 900;
+        color: #334155;
+        font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid #cbd5e1;
+        border-radius: 16px;
+        outline: none;
+        font-family: inherit;
+        font-weight: 700;
+        color: #0f172a;
+        background: #f8fafc;
+        transition: 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        background: white;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .price-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        padding: 18px;
+        margin-top: 18px;
+    }
+
+    .price-box h3 {
+        font-size: 18px;
+        font-weight: 900;
+        margin-bottom: 12px;
+        color: #0f172a;
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 10px 0;
+        color: #64748b;
+        font-weight: 800;
+    }
+
+    .price-row:last-child {
+        border-bottom: none;
+    }
+
+    .price-row strong {
+        color: #2563eb;
+        font-weight: 900;
+    }
+
+    .submit-btn {
+        width: 100%;
+        margin-top: 12px;
+        padding: 16px;
+        border-radius: 18px;
+        font-size: 15px;
+    }
+
+    @media (max-width: 960px) {
+        .detail-wrapper {
+            grid-template-columns: 1fr;
+        }
+
+        .car-preview {
+            min-height: 500px;
+        }
+    }
+
+    @media (max-width: 620px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .detail-card,
+        .form-card {
+            padding: 24px;
+        }
+
+        .car-preview h1 {
+            font-size: 42px;
+        }
+    }
+</style>
+
+<section class="detail-page">
+    <div class="detail-wrapper">
+
+        <div class="car-preview">
+            <div>
+                <a href="{% url 'home' %}" class="back-link">← Kembali</a>
+            </div>
+
+            <div>
+                {% if mode_admin %}
+                    <h1>Detail Fitur {{ mobil.nama_mobil }}</h1>
+                    <p>
+                        Halaman admin hanya menampilkan informasi mobil.
+                        Form pemesanan tidak ditampilkan untuk admin.
+                    </p>
+                {% else %}
+                    <h1>Sewa {{ mobil.nama_mobil }} dengan mudah</h1>
+                    <p>
+                        Isi data pemesanan, pilih layanan, transmisi, tanggal, dan durasi sewa.
+                        Setelah itu lanjutkan ke halaman pembayaran.
+                    </p>
+                {% endif %}
+
+                <div class="spec-grid">
+                    <div class="spec-card">
+                        <strong>{{ mobil.kursi }}</strong>
+                        <span>Kursi</span>
+                    </div>
+
+                    <div class="spec-card">
+                        <strong>{{ mobil.bagasi }}</strong>
+                        <span>Bagasi</span>
+                    </div>
+
+                    <div class="spec-card">
+                        <strong>{{ mobil.tahun }}</strong>
+                        <span>Tahun</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if mode_admin %}
+        <main class="detail-card">
+            <span class="label-chip">FITUR MOBIL</span>
+            <h2>Detail Fitur {{ mobil.nama_mobil }}</h2>
+            <p>
+                Halaman ini hanya menampilkan informasi dan fitur mobil.
+                Form pemesanan tidak ditampilkan di halaman detail mobil untuk admin.
+            </p>
+
+            <div class="info-panel">
+                <div class="info-head">
+                    <h3>Informasi Mobil</h3>
+                    {% if mobil.status_mobil == "Tersedia" %}
+                        <span class="status-badge status-available">Tersedia</span>
+                    {% elif mobil.status_mobil == "Perawatan" %}
+                        <span class="status-badge status-maintenance">Perawatan</span>
+                    {% else %}
+                        <span class="status-badge status-rented">Disewa</span>
+                    {% endif %}
+                </div>
+
+                <div class="info-body">
+                    <div class="info-row">
+                        <span>Nama Mobil</span>
+                        <strong>{{ mobil.nama_mobil }}</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Merk</span>
+                        <strong>{{ mobil.merk }}</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Tipe</span>
+                        <strong>{{ mobil.tipe }}</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Tahun</span>
+                        <strong>{{ mobil.tahun }}</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Warna</span>
+                        <strong>{{ mobil.warna }}</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Kursi</span>
+                        <strong>{{ mobil.kursi }} Orang</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Bagasi</span>
+                        <strong>{{ mobil.bagasi }}</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Bahan Bakar</span>
+                        <strong>{{ mobil.bensin }}</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Harga Manual</span>
+                        <strong>Rp {{ mobil.manual_price }}</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Harga Matic</span>
+                        <strong>Rp {{ mobil.matic_price }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="note">
+                Untuk pemesanan, admin dapat menambahkan transaksi melalui menu Transaksi.
+            </div>
+        </main>
+
+        {% else %}
+        <main class="form-card">
+            <span class="label-chip">FORM PEMESANAN</span>
+            <h2>Isi Data Rental</h2>
+            <p class="desc">
+                Lengkapi data berikut untuk menyewa {{ mobil.nama_mobil }}.
+                Pastikan nomor HP dan alamat jemput sudah benar.
+            </p>
+
+            <form method="POST" class="booking-form">
+                {% csrf_token %}
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nama Lengkap</label>
+                        <input type="text" name="nama" placeholder="Masukkan nama lengkap" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>No HP</label>
+                        <input type="text" name="no_hp" placeholder="Contoh: 081234567890" required>
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Alamat Jemput</label>
+                        <textarea name="alamat" rows="3" placeholder="Masukkan alamat jemput lengkap" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tanggal Mulai</label>
+                        <input type="date" name="tanggal_mulai" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Jam Jemput</label>
+                        <input type="time" name="jam_jemput" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Transmisi</label>
+                        <select name="transmisi" required>
+                            <option value="">Pilih Transmisi</option>
+                            <option value="Manual">Manual</option>
+                            <option value="Matic">Matic</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Layanan</label>
+                        <select name="layanan" required>
+                            <option value="">Pilih Layanan</option>
+                            <option value="Dengan Pengemudi">Dengan Pengemudi</option>
+                            <option value="Lepas Kunci">Lepas Kunci</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Lama Sewa</label>
+                        <input type="number" name="lama_sewa" min="1" placeholder="Contoh: 2" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Satuan Waktu</label>
+                        <select name="satuan_waktu" required>
+                            <option value="">Pilih Waktu</option>
+                            <option value="Hari">Hari</option>
+                            <option value="Minggu">Minggu</option>
+                            <option value="Bulan">Bulan</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Catatan</label>
+                        <textarea name="catatan" rows="3" placeholder="Catatan tambahan, boleh dikosongkan"></textarea>
+                    </div>
+                </div>
+
+                <div class="price-box">
+                    <h3>Ringkasan Harga Mobil</h3>
+
+                    <div class="price-row">
+                        <span>Harga Manual</span>
+                        <strong>Rp {{ mobil.manual_price }}</strong>
+                    </div>
+
+                    <div class="price-row">
+                        <span>Harga Matic</span>
+                        <strong>Rp {{ mobil.matic_price }}</strong>
+                    </div>
+
+                    <div class="price-row">
+                        <span>Status Mobil</span>
+                        {% if mobil.status_mobil == "Tersedia" %}
+                            <strong>Tersedia</strong>
+                        {% else %}
+                            <strong>{{ mobil.status_mobil }}</strong>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary submit-btn">
+                    Lanjut Pembayaran
+                </button>
+            </form>
+        </main>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

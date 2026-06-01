@@ -1,0 +1,136 @@
+{% extends 'rental/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Mobil Dalam Perawatan</h3>
+                <p>{{ perawatan_proses|length }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Riwayat</h3>
+                <p>{{ perawatan|length }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Status Sistem</h3>
+                <p style="font-size:24px;">Aktif</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Layanan</h3>
+                <p style="font-size:24px;">Servis</p>
+            </div>
+        </div>
+
+        <div class="section-head">
+            <div>
+                <h2>Mobil Dalam Perawatan</h2>
+                <div class="underline"></div>
+            </div>
+
+            <a href="{% url 'tambah_perawatan' %}" class="btn btn-primary">
+                + Tambah Perawatan
+            </a>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:40px; overflow-x:auto;">
+            <table style="min-width:1000px;">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Mobil</th>
+                        <th>Tanggal Servis</th>
+                        <th>Jenis Servis</th>
+                        <th>Biaya Servis</th>
+                        <th>Keterangan</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for p in perawatan_proses %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ p.mobil.nama_mobil }}</td>
+                        <td>{{ p.tanggal_servis }}</td>
+                        <td>{{ p.jenis_servis }}</td>
+                        <td>Rp {{ p.biaya_servis }}</td>
+                        <td>{{ p.keterangan|default:"-" }}</td>
+                        <td>
+                            <span class="badge badge-yellow">Proses</span>
+                        </td>
+                        <td>
+                            <a href="{% url 'selesai_perawatan' p.id %}" class="btn btn-success"
+                               onclick="return confirm('Yakin perawatan mobil ini sudah selesai?')">
+                                Selesai
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="empty-row">
+                            Belum ada mobil yang sedang perawatan.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-head">
+            <div>
+                <h2>Riwayat Perawatan</h2>
+                <div class="underline"></div>
+            </div>
+        </div>
+
+        <div class="table-wrap" style="overflow-x:auto;">
+            <table style="min-width:900px;">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Mobil</th>
+                        <th>Tanggal Servis</th>
+                        <th>Jenis Servis</th>
+                        <th>Biaya Servis</th>
+                        <th>Keterangan</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for p in perawatan %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ p.mobil.nama_mobil }}</td>
+                        <td>{{ p.tanggal_servis }}</td>
+                        <td>{{ p.jenis_servis }}</td>
+                        <td>Rp {{ p.biaya_servis }}</td>
+                        <td>{{ p.keterangan|default:"-" }}</td>
+                        <td>
+                            {% if p.status_perawatan == "Selesai" %}
+                                <span class="badge badge-green">Selesai</span>
+                            {% else %}
+                                <span class="badge badge-yellow">Proses</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty-row">
+                            Belum ada riwayat perawatan.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

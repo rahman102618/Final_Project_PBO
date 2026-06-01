@@ -1,0 +1,56 @@
+{% extends 'rental/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2>Data Pelanggan</h2>
+                <div class="underline"></div>
+            </div>
+
+            <a href="{% url 'tambah_pelanggan' %}" class="btn btn-primary">
+                + Tambah Pelanggan
+            </a>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>User</th>
+                        <th>Nama Pelanggan</th>
+                        <th>Alamat</th>
+                        <th>No HP</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for p in pelanggan %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            {% if p.user %}
+                                {{ p.user.username }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ p.nama }}</td>
+                        <td>{{ p.alamat }}</td>
+                        <td>{{ p.no_hp }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="empty-row">
+                            Belum ada data pelanggan.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

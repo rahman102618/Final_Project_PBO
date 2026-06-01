@@ -1,0 +1,744 @@
+{% extends 'rental/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .payment-page {
+        min-height: 100vh;
+        background:
+            radial-gradient(circle at top left, rgba(37, 99, 235, 0.10), transparent 30%),
+            linear-gradient(135deg, #f8fafc 0%, #eef3fb 100%);
+        padding: 48px 0 90px;
+    }
+
+    .payment-container {
+        width: min(1240px, 94%);
+        margin: auto;
+    }
+
+    .payment-header {
+        margin-bottom: 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .payment-title h1 {
+        font-size: 42px;
+        line-height: 1.12;
+        font-weight: 900;
+        color: #071225;
+        letter-spacing: -1.5px;
+        margin-bottom: 8px;
+    }
+
+    .payment-title p {
+        color: #64748b;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .back-home {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #e2e8f0;
+        color: #0f172a;
+        padding: 13px 18px;
+        border-radius: 15px;
+        font-weight: 900;
+        transition: 0.2s;
+    }
+
+    .back-home:hover {
+        background: #cbd5e1;
+        transform: translateY(-2px);
+    }
+
+    .payment-layout {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 28px;
+        align-items: start;
+    }
+
+    .payment-card,
+    .qris-card,
+    .result-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 30px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.10);
+        overflow: hidden;
+    }
+
+    .card-head {
+        padding: 26px 30px;
+        border-bottom: 1px solid #e2e8f0;
+        background: linear-gradient(135deg, #ffffff, #f8fafc);
+    }
+
+    .card-label {
+        display: inline-flex;
+        padding: 8px 13px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        margin-bottom: 13px;
+    }
+
+    .card-head h2 {
+        font-size: 30px;
+        font-weight: 900;
+        color: #071225;
+        letter-spacing: -0.8px;
+    }
+
+    .detail-body {
+        padding: 30px;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .detail-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 19px;
+        padding: 17px;
+    }
+
+    .detail-item.full {
+        grid-column: 1 / -1;
+    }
+
+    .detail-item small {
+        display: block;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        margin-bottom: 8px;
+    }
+
+    .detail-item strong {
+        display: block;
+        color: #0f172a;
+        font-size: 17px;
+        font-weight: 900;
+        line-height: 1.45;
+        word-break: break-word;
+    }
+
+    .price-summary {
+        margin-top: 24px;
+        background: #071225;
+        color: #ffffff;
+        border-radius: 24px;
+        padding: 24px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .price-row span {
+        color: #cbd5e1;
+        font-weight: 700;
+    }
+
+    .price-row strong {
+        color: #ffffff;
+        font-weight: 900;
+        text-align: right;
+    }
+
+    .price-total {
+        margin-top: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .price-total span {
+        font-size: 20px;
+        font-weight: 900;
+    }
+
+    .price-total strong {
+        color: #60a5fa;
+        font-size: 36px;
+        line-height: 1;
+        font-weight: 900;
+        text-align: right;
+    }
+
+    .qris-top {
+        padding: 30px;
+        background: linear-gradient(135deg, #071225, #1d4ed8);
+        color: #ffffff;
+        text-align: center;
+    }
+
+    .qris-top h2 {
+        font-size: 32px;
+        font-weight: 900;
+        margin-bottom: 10px;
+    }
+
+    .qris-top p {
+        color: #dbeafe;
+        font-size: 15px;
+        line-height: 1.7;
+        font-weight: 600;
+    }
+
+    .qris-body {
+        padding: 30px;
+    }
+
+    .qris-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 24px;
+        padding: 18px;
+        margin-bottom: 22px;
+    }
+
+    .qris-box img {
+        width: 100%;
+        max-width: 390px;
+        border-radius: 18px;
+        margin: auto;
+        display: block;
+    }
+
+    .step-list {
+        display: grid;
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+
+    .step-item {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 16px;
+    }
+
+    .step-number {
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        background: #2563eb;
+        color: #ffffff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 14px;
+        font-weight: 900;
+        flex-shrink: 0;
+    }
+
+    .step-item p {
+        color: #334155;
+        font-size: 14px;
+        line-height: 1.6;
+        font-weight: 700;
+    }
+
+    .confirm-btn {
+        width: 100%;
+        border: none;
+        border-radius: 18px;
+        padding: 17px 18px;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 900;
+        cursor: pointer;
+        transition: 0.2s;
+        box-shadow: 0 18px 35px rgba(37, 99, 235, 0.25);
+        font-family: inherit;
+    }
+
+    .confirm-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 22px 42px rgba(37, 99, 235, 0.32);
+    }
+
+    .success-box {
+        margin-top: 18px;
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+        padding: 16px;
+        border-radius: 17px;
+        font-size: 15px;
+        line-height: 1.7;
+        font-weight: 800;
+        text-align: center;
+    }
+
+    .result-card {
+        max-width: 760px;
+        margin: auto;
+    }
+
+    .result-top {
+        padding: 34px 30px;
+        background: linear-gradient(135deg, #16a34a, #22c55e);
+        color: #ffffff;
+        text-align: center;
+    }
+
+    .result-icon {
+        width: 78px;
+        height: 78px;
+        margin: 0 auto 18px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.20);
+        border: 2px solid rgba(255,255,255,0.35);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 42px;
+        font-weight: 900;
+    }
+
+    .result-top h2 {
+        font-size: 34px;
+        font-weight: 900;
+        margin-bottom: 8px;
+    }
+
+    .result-top p {
+        color: #ecfdf5;
+        font-weight: 600;
+        line-height: 1.7;
+    }
+
+    .result-body {
+        padding: 30px;
+    }
+
+    .receipt-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 24px;
+        padding: 22px;
+    }
+
+    .receipt-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 13px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .receipt-row:last-child {
+        border-bottom: none;
+    }
+
+    .receipt-row span {
+        color: #64748b;
+        font-weight: 700;
+    }
+
+    .receipt-row strong {
+        color: #0f172a;
+        font-weight: 900;
+        text-align: right;
+    }
+
+    .receipt-success {
+        color: #16a34a !important;
+    }
+
+    .receipt-total {
+        margin-top: 20px;
+        background: #071225;
+        color: #ffffff;
+        border-radius: 20px;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        align-items: center;
+    }
+
+    .receipt-total span {
+        font-weight: 900;
+        font-size: 18px;
+    }
+
+    .receipt-total strong {
+        color: #60a5fa;
+        font-size: 30px;
+        font-weight: 900;
+        text-align: right;
+    }
+
+    .result-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-top: 22px;
+    }
+
+    .btn-home,
+    .btn-secondary {
+        border-radius: 17px;
+        padding: 15px 16px;
+        text-align: center;
+        font-weight: 900;
+        transition: 0.2s;
+    }
+
+    .btn-home {
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+    .btn-secondary {
+        background: #e2e8f0;
+        color: #0f172a;
+    }
+
+    .btn-home:hover,
+    .btn-secondary:hover {
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 980px) {
+        .payment-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .payment-title h1 {
+            font-size: 34px;
+        }
+    }
+
+    @media (max-width: 620px) {
+        .detail-grid,
+        .result-actions {
+            grid-template-columns: 1fr;
+        }
+
+        .price-total,
+        .receipt-total,
+        .receipt-row {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .price-total strong,
+        .receipt-total strong,
+        .receipt-row strong {
+            text-align: left;
+        }
+
+        .price-total strong,
+        .receipt-total strong {
+            font-size: 27px;
+        }
+    }
+</style>
+
+<section class="payment-page">
+    <div class="payment-container">
+
+        {% if berhasil %}
+
+            <div class="result-card">
+                <div class="result-top">
+                    <div class="result-icon">✓</div>
+                    <h2>Pembayaran Berhasil</h2>
+                    <p>
+                        Pemesanan mobil kamu sudah berhasil dikonfirmasi.
+                        Berikut adalah hasil pembayaran dan detail transaksi.
+                    </p>
+                </div>
+
+                <div class="result-body">
+                    <div class="receipt-box">
+                        <div class="receipt-row">
+                            <span>ID Pembayaran</span>
+                            <strong>#PAY{{ pembayaran_obj.id }}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>ID Rental</span>
+                            <strong>#RENT{{ rental.id }}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Nama Pemesan</span>
+                            <strong>{{ pelanggan.nama }}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>No. WhatsApp</span>
+                            <strong>{{ pelanggan.no_hp }}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Alamat Jemput</span>
+                            <strong>{{ pelanggan.alamat }}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Mobil</span>
+                            <strong>{{ mobil.nama_mobil }}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Layanan</span>
+                            <strong>{{ layanan }}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Transmisi</span>
+                            <strong>{{ transmisi }}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Tanggal Rental</span>
+                            <strong>{{ tanggal_mulai }}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Tanggal Kembali</span>
+                            <strong>{{ tanggal_kembali }}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Jam Jemput</span>
+                            <strong>{{ jam_jemput }}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Durasi</span>
+                            <strong>{{ durasi_hitung }} Hari</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Metode Pembayaran</span>
+                            <strong>{{ pembayaran_obj.metode_pembayaran }}</strong>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span>Status Pembayaran</span>
+                            <strong class="receipt-success">{{ pembayaran_obj.status_pembayaran }}</strong>
+                        </div>
+
+                        <div class="receipt-total">
+                            <span>Total Pembayaran</span>
+                            <strong>Rp {{ total_biaya }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="result-actions">
+                        <a href="{% url 'home' %}" class="btn-home">Kembali ke Home</a>
+
+                        {% if user.is_staff %}
+                            <a href="{% url 'daftar_transaksi' %}" class="btn-secondary">Lihat Transaksi</a>
+                        {% else %}
+                            <a href="{% url 'home' %}" class="btn-secondary">Selesai</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+        {% else %}
+
+            <div class="payment-header">
+                <div class="payment-title">
+                    <h1>Pembayaran Pesanan</h1>
+                    <p>Periksa detail pesanan, scan QRIS, lalu konfirmasi pembayaran.</p>
+                </div>
+
+                <a href="{% url 'home' %}" class="back-home">← Kembali ke Home</a>
+            </div>
+
+            <div class="payment-layout">
+
+                <div class="payment-card">
+                    <div class="card-head">
+                        <span class="card-label">Detail Pemesanan</span>
+                        <h2>Informasi Booking</h2>
+                    </div>
+
+                    <div class="detail-body">
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <small>Nama Pemesan</small>
+                                <strong>{{ nama }}</strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <small>No. WhatsApp</small>
+                                <strong>{{ no_hp }}</strong>
+                            </div>
+
+                            <div class="detail-item full">
+                                <small>Alamat Jemput</small>
+                                <strong>{{ alamat }}</strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <small>Mobil</small>
+                                <strong>{{ mobil.nama_mobil }}</strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <small>Layanan</small>
+                                <strong>{{ layanan }}</strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <small>Transmisi</small>
+                                <strong>{{ transmisi }}</strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <small>Tanggal Mulai</small>
+                                <strong>{{ tanggal_mulai }}</strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <small>Jam Jemput</small>
+                                <strong>{{ jam_jemput }}</strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <small>Durasi</small>
+                                <strong>{{ lama_sewa }} {{ satuan_waktu }}</strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <small>Catatan</small>
+                                <strong>
+                                    {% if catatan %}
+                                        {{ catatan }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="price-summary">
+                            <div class="price-row">
+                                <span>Harga Dasar</span>
+                                <strong>Rp {{ harga_dasar }}</strong>
+                            </div>
+
+                            <div class="price-row">
+                                <span>Durasi Hitung</span>
+                                <strong>{{ durasi_hitung }} hari</strong>
+                            </div>
+
+                            <div class="price-row">
+                                <span>Biaya Driver</span>
+                                <strong>Rp {{ biaya_driver }}</strong>
+                            </div>
+
+                            <div class="price-total">
+                                <span>Total Pembayaran</span>
+                                <strong>Rp {{ total_biaya }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="qris-card">
+                    <div class="qris-top">
+                        <h2>Scan QRIS</h2>
+                        <p>
+                            Gunakan aplikasi pembayaran yang mendukung QRIS,
+                            lalu klik tombol konfirmasi setelah transfer berhasil.
+                        </p>
+                    </div>
+
+                    <div class="qris-body">
+                        <div class="qris-box">
+                            <img src="{% static 'images/qris.png' %}" alt="QRIS Pembayaran RentCarKu">
+                        </div>
+
+                        <div class="step-list">
+                            <div class="step-item">
+                                <div class="step-number">1</div>
+                                <p>Buka aplikasi e-wallet atau mobile banking yang mendukung QRIS.</p>
+                            </div>
+
+                            <div class="step-item">
+                                <div class="step-number">2</div>
+                                <p>Scan QRIS, lalu pastikan nominal sesuai total pembayaran.</p>
+                            </div>
+
+                            <div class="step-item">
+                                <div class="step-number">3</div>
+                                <p>Setelah berhasil membayar, klik tombol konfirmasi di bawah ini.</p>
+                            </div>
+                        </div>
+
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <input type="hidden" name="konfirmasi_pembayaran" value="true">
+
+                            <input type="hidden" name="nama" value="{{ nama }}">
+                            <input type="hidden" name="no_hp" value="{{ no_hp }}">
+                            <input type="hidden" name="alamat" value="{{ alamat }}">
+                            <input type="hidden" name="mobil_id" value="{{ mobil.id }}">
+                            <input type="hidden" name="layanan" value="{{ layanan }}">
+                            <input type="hidden" name="transmisi" value="{{ transmisi }}">
+                            <input type="hidden" name="tanggal_mulai" value="{{ tanggal_mulai|date:'Y-m-d' }}">
+                            <input type="hidden" name="jam_jemput" value="{{ jam_jemput }}">
+                            <input type="hidden" name="lama_sewa" value="{{ lama_sewa }}">
+                            <input type="hidden" name="satuan_waktu" value="{{ satuan_waktu }}">
+                            <input type="hidden" name="catatan" value="{{ catatan }}">
+                            <input type="hidden" name="harga_dasar" value="{{ harga_dasar_raw }}">
+                            <input type="hidden" name="biaya_driver" value="{{ biaya_driver_raw }}">
+                            <input type="hidden" name="total_biaya" value="{{ total_biaya_raw }}">
+
+                            <button type="submit" class="confirm-btn">
+                                Saya Sudah Bayar
+                            </button>
+                        </form>
+
+                        <div class="success-box">
+                            Setelah pembayaran dikonfirmasi, pesanan akan masuk ke data transaksi.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

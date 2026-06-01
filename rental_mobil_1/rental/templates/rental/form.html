@@ -1,0 +1,20 @@
+{% extends 'rental/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="form-wrapper">
+            <h1>{{ judul }}</h1>
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="btn btn-primary btn-full">Simpan</button>
+                <a href="{% url 'home' %}" class="btn btn-light btn-full">Kembali</a>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

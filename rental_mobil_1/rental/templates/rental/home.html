@@ -1,0 +1,159 @@
+{% extends 'rental/base.html' %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container hero-grid">
+        <div class="hero-text">
+            <h1>Sewa mobil mudah,<br>cepat, dan terpercaya.</h1>
+        <p>
+            RentCarKu hadir untuk membantu kebutuhan perjalanan Anda dengan pilihan mobil
+            terbaik, harga jelas, layanan nyaman, dan proses rental yang lebih praktis.
+        </p>
+        </div>
+
+        <div class="hero-card">
+            <form method="GET" action="{% url 'home' %}">
+                <label>Pilih Daerah</label>
+
+                <select name="daerah" onchange="this.form.submit()">
+                    <option value="">Semua Daerah</option>
+                    {% for d in daerah_list %}
+                        <option value="{{ d.id }}" {% if daerah_id == d.id|stringformat:"s" %}selected{% endif %}>
+                            {{ d.nama_daerah }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <div class="hero-stats">
+                    <div>
+                        <strong>{{ jumlah_mobil }}</strong>
+                        <span>Mobil</span>
+                    </div>
+                    <div>
+                        <strong>24 Jam</strong>
+                        <span>Support</span>
+                    </div>
+                    <div>
+                        <strong>Driver</strong>
+                        <span>Opsional</span>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="page-section">
+    <div class="container">
+
+        <div class="stats-grid" style="margin-bottom: 35px;">
+            <div class="stat-card">
+                <h3>Jumlah Mobil</h3>
+                <p>{{ jumlah_mobil }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Mobil Tersedia</h3>
+                <p>{{ mobil_tersedia }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Jumlah Pelanggan</h3>
+                <p>{{ jumlah_pelanggan }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Jumlah Transaksi</h3>
+                <p>{{ jumlah_transaksi }}</p>
+            </div>
+        </div>
+
+        <div class="section-head">
+            <div>
+                {% if selected_daerah %}
+                    <h2>Mobil di {{ selected_daerah.nama_daerah }}</h2>
+                {% else %}
+                    <h2>Daftar Mobil</h2>
+                {% endif %}
+                <div class="underline"></div>
+            </div>
+
+            <form method="GET" action="{% url 'home' %}" class="search-box">
+                {% if daerah_id %}
+                    <input type="hidden" name="daerah" value="{{ daerah_id }}">
+                {% endif %}
+                <input type="text" name="q" placeholder="Cari mobil..." value="{{ search }}">
+            </form>
+        </div>
+
+        <div class="car-grid">
+            {% for m in mobil_list %}
+
+                {% if m.status_mobil == "Tersedia" %}
+                    <a href="{% url 'detail_mobil' m.id %}" class="car-card">
+                {% else %}
+                    <div class="car-card disabled-card">
+                {% endif %}
+
+                    <div class="car-image-wrap">
+                        {% if m.foto %}
+                            <img src="{{ m.foto }}" alt="{{ m.nama_mobil }}">
+                        {% else %}
+                            <img src="https://images.unsplash.com/photo-1549924231-f129b911e442?q=80&w=1200&auto=format&fit=crop" alt="{{ m.nama_mobil }}">
+                        {% endif %}
+                    </div>
+
+                    <div class="car-body">
+                        <h3>{{ m.nama_mobil }}</h3>
+
+                        <div class="price-row">
+                            <span>Manual</span>
+                            <strong>Rp {{ m.manual_price }}</strong>
+                        </div>
+
+                        <div class="price-row">
+                            <span>Matic</span>
+                            <strong>Rp {{ m.matic_price }}</strong>
+                        </div>
+
+                        <div class="service-info">
+                            <b>Tanpa Driver / dengan Driver</b>
+                            <span>Waktu sewa bebas: hari / minggu / bulan</span>
+                        </div>
+
+                        <div class="icon-list">
+                            <span title="AC">❄️</span>
+                            <span title="Kursi {{ m.kursi }} Orang">👥</span>
+                            <span title="Bagasi {{ m.bagasi }}">💼</span>
+                            <span title="{{ m.bensin }}">⛽</span>
+                        </div>
+
+                        <div class="card-bottom">
+                            {% if m.status_mobil == "Tersedia" %}
+                                <span class="status-badge status-available">Tersedia</span>
+                            {% elif m.status_mobil == "Disewa" %}
+                                <span class="status-badge status-rented">Disewa</span>
+                            {% elif m.status_mobil == "Perawatan" %}
+                                <span class="status-badge status-maintenance">Perawatan</span>
+                            {% else %}
+                                <span class="status-badge status-rented">{{ m.status_mobil }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                {% if m.status_mobil == "Tersedia" %}
+                    </a>
+                {% else %}
+                    </div>
+                {% endif %}
+
+            {% empty %}
+                <div class="empty-box">
+                    Belum ada mobil untuk daerah ini.
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+{% endblock %}

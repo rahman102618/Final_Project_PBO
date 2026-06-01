@@ -1,0 +1,133 @@
+{% extends 'rental/base.html' %}
+
+{% block content %}
+<style>
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+    .table-wrap table {
+        min-width: 1200px;
+    }
+</style>
+
+<section class="page-section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2>Data Denda</h2>
+                <div class="underline"></div>
+            </div>
+
+            <a href="{% url 'tambah_denda' %}" class="btn btn-primary">
+                + Tambah Denda
+            </a>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>User / Pelanggan</th>
+                        <th>Mobil</th>
+                        <th>Transaksi / Rental</th>
+                        <th>Jenis Denda</th>
+                        <th>Jumlah Denda</th>
+                        <th>Keterangan</th>
+                        <th>Status Denda</th>
+                        <th>Konfirmasi User</th>
+                        <th>Verifikasi Admin</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for d in denda %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            {% if d.pelanggan %}
+                                {{ d.pelanggan.nama }}
+                            {% elif d.rental and d.rental.pelanggan %}
+                                {{ d.rental.pelanggan.nama }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if d.rental and d.rental.mobil %}
+                                {{ d.rental.mobil.nama_mobil }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if d.rental %}
+                                {{ d.rental }}
+                            {% else %}
+                                Denda langsung ke user
+                            {% endif %}
+                        </td>
+
+                        <td>{{ d.jenis_denda }}</td>
+                        <td>Rp {{ d.jumlah_denda }}</td>
+                        <td>{{ d.keterangan|default:"-" }}</td>
+
+                        <td>
+                            {% if d.status_denda == "Terverifikasi" %}
+                                <span class="badge badge-green">Terverifikasi</span>
+                            {% elif d.status_denda == "Sudah Terbayar" %}
+                                <span class="badge badge-blue">Sudah Terbayar</span>
+                            {% else %}
+                                <span class="badge badge-yellow">Belum Dibayar</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if d.tanggal_konfirmasi_user %}
+                                {{ d.tanggal_konfirmasi_user }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if d.tanggal_verifikasi_admin %}
+                                {{ d.tanggal_verifikasi_admin }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if d.status_denda == "Sudah Terbayar" %}
+                                <a href="{% url 'verifikasi_denda' d.id %}"
+                                   class="btn btn-success"
+                                   onclick="return confirm('Verifikasi pembayaran denda user ini?')">
+                                    Verifikasi Pembayaran
+                                </a>
+                            {% elif d.status_denda == "Terverifikasi" %}
+                                <span style="color:#16a34a;font-weight:900;">Selesai</span>
+                            {% else %}
+                                <span style="color:#64748b;font-weight:800;">Menunggu User Bayar</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="11" class="empty-row">
+                            Belum ada data denda.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

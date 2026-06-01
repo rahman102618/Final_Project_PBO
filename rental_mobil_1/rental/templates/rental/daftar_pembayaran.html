@@ -1,0 +1,65 @@
+{% extends 'rental/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2>Data Pembayaran</h2>
+                <div class="underline"></div>
+            </div>
+            <a href="{% url 'tambah_pembayaran' %}" class="btn btn-primary">Tambah Pembayaran</a>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <tr>
+                    <th>No</th>
+                    <th>Pelanggan</th>
+                    <th>Rental / Transaksi</th>
+                    <th>Tanggal Bayar</th>
+                    <th>Metode</th>
+                    <th>Total Pembayaran</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+
+                {% for p in pembayaran %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ p.pelanggan.nama }}</td>
+                    <td>
+                        {% if p.rental %}
+                            {{ p.rental }}
+                        {% elif p.transaksi %}
+                            {{ p.transaksi }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>{{ p.tanggal_bayar }}</td>
+                    <td>{{ p.metode_pembayaran }}</td>
+                    <td>Rp {{ p.total_pembayaran }}</td>
+                    <td>
+                        {% if p.status_pembayaran == "Terverifikasi" %}
+                            <span class="badge badge-green">{{ p.status_pembayaran }}</span>
+                        {% elif p.status_pembayaran == "Sudah Dibayar" %}
+                            <span class="badge badge-blue">{{ p.status_pembayaran }}</span>
+                        {% else %}
+                            <span class="badge badge-yellow">{{ p.status_pembayaran }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'verifikasi_pembayaran' p.id %}" class="btn btn-success">Verifikasi</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="empty-row">Belum ada data pembayaran.</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

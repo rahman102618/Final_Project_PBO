@@ -1,0 +1,120 @@
+{% extends 'rental/base.html' %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+
+        <div class="stats-grid" style="margin-bottom: 28px;">
+            <div class="stat-card">
+                <h3>Total Mobil</h3>
+                <p>{{ mobil|length }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Data Kendaraan</h3>
+                <p style="font-size:24px;">Aktif</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Manajemen</h3>
+                <p style="font-size:24px;">Admin</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Sistem</h3>
+                <p style="font-size:24px;">Rental</p>
+            </div>
+        </div>
+
+        <div class="section-head">
+            <div>
+                <h2>Data Mobil</h2>
+                <div class="underline"></div>
+            </div>
+
+            <a href="{% url 'tambah_mobil' %}" class="btn btn-primary">
+                + Tambah Mobil
+            </a>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Foto</th>
+                        <th>Nama Mobil</th>
+                        <th>Merk</th>
+                        <th>Tipe</th>
+                        <th>Tahun</th>
+                        <th>Manual</th>
+                        <th>Matic</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for m in mobil %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            {% if m.foto %}
+                                <img src="{{ m.foto }}" alt="{{ m.nama_mobil }}" style="width:90px; height:60px; object-fit:cover; border-radius:12px;">
+                            {% else %}
+                                <div style="width:90px; height:60px; border-radius:12px; background:#e5e7eb; display:flex; align-items:center; justify-content:center; font-weight:800; color:#64748b;">
+                                    No Img
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <strong>{{ m.nama_mobil }}</strong>
+                        </td>
+
+                        <td>{{ m.merk }}</td>
+                        <td>{{ m.tipe }}</td>
+                        <td>{{ m.tahun }}</td>
+                        <td>Rp {{ m.manual_price }}</td>
+                        <td>Rp {{ m.matic_price }}</td>
+
+                        <td>
+                            {% if m.status_mobil == "Tersedia" %}
+                                <span class="status-badge status-available">Tersedia</span>
+                            {% elif m.status_mobil == "Disewa" %}
+                                <span class="status-badge status-rented">Disewa</span>
+                            {% elif m.status_mobil == "Perawatan" %}
+                                <span class="status-badge status-maintenance">Perawatan</span>
+                            {% else %}
+                                <span class="status-badge status-rented">{{ m.status_mobil }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <a href="{% url 'edit_mobil' m.id %}" class="btn btn-warning">
+                                    Edit
+                                </a>
+
+                                <a href="{% url 'hapus_mobil' m.id %}" class="btn btn-danger" onclick="return confirm('Yakin ingin menghapus mobil ini?')">
+                                    Hapus
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="11" style="text-align:center; padding:28px;">
+                            Belum ada data mobil.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

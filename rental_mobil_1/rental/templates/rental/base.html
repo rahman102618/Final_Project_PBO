@@ -1,0 +1,806 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentCarKu</title>
+
+    <link rel="icon" href="{% static 'images/logo_rentcarku.png' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f4f7fb;
+            color: #0f172a;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            width: min(1180px, 92%);
+            margin: auto;
+        }
+
+        .navbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-wrap {
+            min-height: 88px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 26px;
+            font-weight: 900;
+        }
+
+        .brand img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            font-size: 13px;
+            font-weight: 800;
+            color: #0f172a;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #2563eb;
+        }
+
+        .hero {
+            padding: 80px 0;
+            background: linear-gradient(90deg, #111827, #7f1d1d);
+            color: white;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 42px;
+            align-items: center;
+        }
+
+        .hero h1 {
+            font-size: 58px;
+            line-height: 1.1;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #f8fafc;
+        }
+
+        .hero-box {
+            background: white;
+            color: #0f172a;
+            padding: 32px;
+            border-radius: 28px;
+            box-shadow: 0 24px 50px rgba(0,0,0,0.22);
+        }
+
+        .hero-box label {
+            display: block;
+            font-weight: 800;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        .hero-box select,
+        .hero-box input {
+            width: 100%;
+            padding: 15px 16px;
+            border-radius: 14px;
+            border: 1px solid #cbd5e1;
+            font-family: inherit;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .quick-card {
+            background: #f1f5f9;
+            border-radius: 18px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .quick-card strong {
+            display: block;
+            font-size: 28px;
+            font-weight: 900;
+        }
+
+        .quick-card span {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .page-section {
+            padding: 54px 0 74px;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .section-head h2 {
+            font-size: 34px;
+            font-weight: 900;
+        }
+
+        .underline {
+            width: 100px;
+            height: 4px;
+            background: #ef4444;
+            border-radius: 999px;
+            margin-top: 8px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 22px;
+            padding: 26px;
+            box-shadow: 0 12px 28px rgba(15,23,42,0.08);
+            border: 1px solid #e5e7eb;
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card p {
+            font-size: 34px;
+            font-weight: 900;
+        }
+
+        .car-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .car-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 14px 34px rgba(15,23,42,0.08);
+            border: 1px solid #e5e7eb;
+            transition: 0.25s;
+            cursor: pointer;
+        }
+
+        .car-card:hover {
+            transform: translateY(-8px) scale(1.015);
+        }
+
+        .car-card img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            background: #f8fafc;
+        }
+
+        .car-body {
+            padding: 24px;
+        }
+
+        .car-title {
+            text-align: center;
+            font-style: italic;
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .price-row strong {
+            color: #2563eb;
+        }
+
+        .icon-row {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .icon-item {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            width: 48px;
+            height: 48px;
+            border-radius: 999px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            position: relative;
+        }
+
+        .icon-item:hover::after {
+            content: attr(data-title);
+            position: absolute;
+            bottom: 58px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: white;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .table-wrap {
+            background: white;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 12px 28px rgba(15,23,42,0.08);
+            border: 1px solid #e5e7eb;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #0f172a;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+            vertical-align: top;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .empty-row {
+            text-align: center;
+            color: #64748b;
+            font-weight: 700;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .badge-green {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-blue {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .badge-yellow {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+            margin: 2px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-success {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-light {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .btn-dark {
+            background: #0f172a;
+            color: white;
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 14px;
+            margin-top: 12px;
+        }
+
+        .form-wrapper {
+            max-width: 760px;
+            margin: auto;
+            background: white;
+            border-radius: 26px;
+            padding: 34px;
+            box-shadow: 0 12px 32px rgba(15,23,42,0.1);
+            border: 1px solid #e5e7eb;
+        }
+
+        .form-wrapper h1 {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 24px;
+        }
+
+        .form-wrapper p {
+            margin-bottom: 16px;
+        }
+
+        .form-wrapper label {
+            display: block;
+            margin-bottom: 7px;
+            color: #334155;
+            font-weight: 800;
+        }
+
+        .form-wrapper input,
+        .form-wrapper select,
+        .form-wrapper textarea {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            outline: none;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-wrapper input:focus,
+        .form-wrapper select:focus,
+        .form-wrapper textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+        }
+
+        .footer {
+            background: #0f172a;
+            color: white;
+            padding: 26px 0;
+            margin-top: 40px;
+        }
+
+        .footer p {
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        @media (max-width: 980px) {
+            .nav-wrap {
+                flex-direction: column;
+                padding: 18px 0;
+            }
+
+            .hero-grid,
+            .car-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 42px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .table-wrap {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 900px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .stats-grid,
+            .quick-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 34px;
+            }
+        }
+
+        .status-maintenance {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .disabled-card {
+            pointer-events: none;
+            opacity: 0.72;
+            filter: grayscale(25%);
+            cursor: not-allowed;
+        }
+
+        .disabled-card .car-image-wrap img {
+            filter: grayscale(35%) brightness(0.9);
+        }
+
+        .car-card {
+            transition: 0.25s ease;
+        }
+
+        .car-card:hover {
+            transform: translateY(-8px) scale(1.015);
+        }
+
+        .empty-box {
+            grid-column: 1 / -1;
+            background: white;
+            border-radius: 22px;
+            padding: 40px;
+            text-align: center;
+            font-weight: 800;
+            color: #64748b;
+            box-shadow: 0 15px 40px rgba(15, 23, 42, 0.08);
+        }
+
+        .hero-section {
+            padding: 80px 0;
+            background: linear-gradient(90deg, #111827, #7f1d1d);
+            color: white;
+        }
+
+        .hero-card {
+            background: white;
+            color: #0f172a;
+            padding: 32px;
+            border-radius: 28px;
+            box-shadow: 0 24px 50px rgba(0,0,0,0.22);
+        }
+
+        .hero-card label {
+            display: block;
+            font-weight: 800;
+            color: #64748b;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+
+        .hero-card select,
+        .hero-card input {
+            width: 100%;
+            padding: 15px 16px;
+            border-radius: 14px;
+            border: 1px solid #cbd5e1;
+            font-family: inherit;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .hero-stats div {
+            background: #f1f5f9;
+            border-radius: 18px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .hero-stats strong {
+            display: block;
+            font-size: 26px;
+            font-weight: 900;
+        }
+
+        .hero-stats span {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .hero-text h1 {
+            font-size: 58px;
+            line-height: 1.1;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+
+        .hero-text p {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #f8fafc;
+        }
+
+        .car-image-wrap {
+            width: 100%;
+            height: 230px;
+            background: #f8fafc;
+            overflow: hidden;
+        }
+
+        .car-image-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .car-body h3 {
+            text-align: center;
+            font-style: italic;
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .service-info {
+            text-align: center;
+            margin-top: 18px;
+        }
+
+        .service-info b {
+            display: block;
+            font-size: 16px;
+            font-weight: 900;
+            margin-bottom: 5px;
+        }
+
+        .service-info span {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .icon-list {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .icon-list span {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            width: 48px;
+            height: 48px;
+            border-radius: 999px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            position: relative;
+        }
+
+        .icon-list span:hover::after {
+            content: attr(title);
+            position: absolute;
+            bottom: 58px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: white;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .card-bottom {
+            margin-top: 18px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 9px 15px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .status-available {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-rented {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-maintenance {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .disabled-card {
+            pointer-events: none;
+            opacity: 0.72;
+            filter: grayscale(25%);
+            cursor: not-allowed;
+        }
+
+        .disabled-card .car-image-wrap img {
+            filter: grayscale(35%) brightness(0.9);
+        }
+
+        .empty-box {
+            grid-column: 1 / -1;
+            background: white;
+            border-radius: 22px;
+            padding: 40px;
+            text-align: center;
+            font-weight: 800;
+            color: #64748b;
+            box-shadow: 0 15px 40px rgba(15, 23, 42, 0.08);
+        }
+
+        .search-box input {
+            width: 320px;
+            padding: 14px 18px;
+            border-radius: 16px;
+            border: 1px solid #cbd5e1;
+            font-family: inherit;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .search-box input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container nav-wrap">
+        <a href="{% url 'home' %}" class="brand">
+            <img src="{% static 'images/logo_rentcarku.png' %}" alt="RentCarKu">
+            <span>RentCarKu</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="{% url 'home' %}">HOME</a>
+
+            {% if user.is_authenticated %}
+                {% if user.is_staff %}
+                    <a href="{% url 'daftar_mobil' %}">MOBIL</a>
+                    <a href="{% url 'daftar_daerah' %}">DAERAH</a>
+                    <a href="{% url 'daftar_pelanggan' %}">PELANGGAN</a>
+                    <a href="{% url 'daftar_petugas' %}">PETUGAS</a>
+                    <a href="{% url 'riwayat_pemesanan' %}">RIWAYAT</a>
+                    <a href="{% url 'daftar_transaksi' %}">TRANSAKSI</a>
+                    <a href="{% url 'daftar_denda' %}">DENDA</a>
+                    <a href="{% url 'daftar_perawatan' %}">PERAWATAN</a>
+                    <a href="/admin/">ADMIN</a>
+                    <a href="{% url 'logout' %}">LOGOUT</a>
+                {% else %}
+                    <a href="{% url 'pesanan_user' %}">PESANAN</a>
+                    <a href="#">USER: {{ user.username }}</a>
+                    <a href="{% url 'logout' %}">LOGOUT</a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'login' %}">LOGIN</a>
+                <a href="{% url 'register' %}">REGISTER</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+{% block content %}
+{% endblock %}
+
+<footer class="footer">
+    <div class="container">
+        <p>© 2026 RentCarKu - Sistem Informasi Rental Mobil Berbasis Django</p>
+    </div>
+</footer>
+
+</body>
+</html>
